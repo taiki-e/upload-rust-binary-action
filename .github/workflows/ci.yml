@@ -16,6 +16,7 @@ env:
   CARGO_INCREMENTAL: 0
   CARGO_NET_GIT_FETCH_WITH_CLI: true
   CARGO_NET_RETRY: 10
+  CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS: allow
   CARGO_TERM_COLOR: always
   RUST_BACKTRACE: 1
   RUSTFLAGS: -D warnings
@@ -31,7 +32,7 @@ concurrency:
 
 jobs:
   tidy:
-    uses: taiki-e/github-actions/.github/workflows/tidy.yml@07c8b42e7ad077d40127201ac62770c6eb31893e # 2026.11.1
+    uses: taiki-e/github-actions/.github/workflows/tidy.yml@d5f44f5388e7b81733e9d2117de735eba19057d0 # 2026.12.19
     permissions:
       security-events: write # for github/codeql-action/*
 
@@ -88,7 +89,7 @@ jobs:
         with:
           tool: rust@stable
           fallback: none
-      - uses: taiki-e/setup-cross-toolchain-action@12b7ad4acfa95a1476779d6c06699b96ec1691f8 # v1.42.0
+      - uses: taiki-e/setup-cross-toolchain-action@926f9eb3af2b3f41b71e29cebb5615c3114be767 # v1.44.0
         with:
           target: ${{ matrix.target }}
           runner: none
