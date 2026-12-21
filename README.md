@@ -440,7 +440,7 @@ jobs:
         with:
           target: ${{ matrix.target }}
           runner: none # Skip installation of cross-testing related tools because we only do cross-compilation.
-        if: startsWith(matrix.os, 'ubuntu')
+        if: runner.os == 'Linux'
       - uses: taiki-e/upload-rust-binary-action@v1
         with:
           # (required) Binary names (non-extension portion of filename) to build and upload (whitespace or comma separated list).
