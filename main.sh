@@ -266,7 +266,9 @@ if [[ -z "${build_tool}" ]]; then
   build_tool=cargo
   if [[ "${host}" != "${target}" ]]; then
     # If any of these are set, it is obvious that the user has set up a cross-compilation environment on the host.
-    if [[ -z "$(eval "printf '%s\n' \${CARGO_TARGET_${target_upper}_LINKER:-}")" ]] && [[ -z "$(eval "printf '%s\n' \${CARGO_TARGET_${target_upper}_RUNNER:-}")" ]]; then
+    linker_var="CARGO_TARGET_${target_upper}_LINKER"
+    runner_var="CARGO_TARGET_${target_upper}_RUNNER"
+    if [[ -z "${!linker_var:-}" ]] && [[ -z "${!runner_var:-}" ]]; then
       case "${target}" in
         # https://github.com/cross-rs/cross#supported-targets
         *-windows*)
