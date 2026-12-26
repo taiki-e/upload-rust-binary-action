@@ -237,12 +237,12 @@ target_lower="${target//-/_}"
 target_lower="${target_lower//./_}"
 target_upper=$(LC_ALL=C tr '[:lower:]' '[:upper:]' <<<"${target_lower}")
 
-case "$(uname -s)" in
+case "${RUNNER_OS}" in
   Linux)
     platform=unix
     host_os=linux
     ;;
-  Darwin)
+  macOS)
     platform=unix
     host_os=macos
     # Work around https://github.com/actions/cache/issues/403 by using GNU tar
@@ -255,11 +255,11 @@ case "$(uname -s)" in
       warn "GitHub Actions changed default architecture of macos-latest since macos-14; consider passing 'target' input option to clarify which target you are building for"
     fi
     ;;
-  MINGW* | MSYS* | CYGWIN* | Windows_NT)
+  Windows)
     platform=windows
     host_os=windows
     ;;
-  *) bail "unrecognized OS type '$(uname -s)'" ;;
+  *) bail "unrecognized runner.os '${RUNNER_OS}'" ;;
 esac
 
 if [[ -z "${build_tool}" ]]; then
