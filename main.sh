@@ -484,7 +484,7 @@ if [[ "${INPUT_TAR/all/${platform}}" == "${platform}" ]] \
     fi
   done
   for include in ${includes[@]+"${includes[@]}"}; do
-    x cp -r -- "${include}" "${tmpdir}/${archive}"/
+    x cp -R -- "${include}" "${tmpdir}/${archive}"/
     filenames+=("$(basename -- "${include}")")
   done
   pushd -- "${tmpdir}" >/dev/null
