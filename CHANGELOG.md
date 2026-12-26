@@ -10,6 +10,12 @@ Note: In this file, do not use the hard wrap in the middle of a sentence for com
 
 ## [Unreleased]
 
+- Deprecate snake_case option names (e.g., `dry_run`) in favor of kebab-case option names (e.g., `dry-run`).
+
+  kebab-case input option names have been allowed since 1.17.0 (2023-10-09), and since then, the documentation has consistently used the kebab-case option names.
+
+- Enhance security for cross-compilation with default `build-tool`. (thanks @reallynotweelee)
+
 ## [1.30.2] - 2026-04-17
 
 - Enhance security when `dry-run` is true.
