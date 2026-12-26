@@ -221,6 +221,9 @@ rustc_version=$(rustc -vV | grep -E '^release:' | cut -d' ' -f2)
 rustc_minor_version="${rustc_version#*.}"
 rustc_minor_version="${rustc_minor_version%%.*}"
 target="${INPUT_TARGET:-"${host}"}"
+if (LC_ALL=C && [[ ! "${target}" =~ ^[0-9A-Za-z][0-9A-Za-z_.-]*$ ]]); then
+  bail "invalid target name '${target}'"
+fi
 zigbuild_target=''
 build_tool="${INPUT_BUILD_TOOL:-}"
 if [[ "${build_tool}" == "cargo-zigbuild" ]]; then
