@@ -10,6 +10,8 @@ Note: In this file, do not use the hard wrap in the middle of a sentence for com
 
 ## [Unreleased]
 
+## [1.31.0] - 2026-12-26
+
 - Deprecate snake_case option names (e.g., `dry_run`) in favor of kebab-case option names (e.g., `dry-run`).
 
   kebab-case input option names have been allowed since 1.17.0 (2023-10-09), and since then, the documentation has consistently used the kebab-case option names.
@@ -242,7 +244,8 @@ Note: In this file, do not use the hard wrap in the middle of a sentence for com
 
 Initial release
 
-[Unreleased]: https://github.com/taiki-e/upload-rust-binary-action/compare/v1.30.2...HEAD
+[Unreleased]: https://github.com/taiki-e/upload-rust-binary-action/compare/v1.31.0...HEAD
+[1.31.0]: https://github.com/taiki-e/upload-rust-binary-action/compare/v1.30.2...v1.31.0
 [1.30.2]: https://github.com/taiki-e/upload-rust-binary-action/compare/v1.30.1...v1.30.2
 [1.30.1]: https://github.com/taiki-e/upload-rust-binary-action/compare/v1.30.0...v1.30.1
 [1.30.0]: https://github.com/taiki-e/upload-rust-binary-action/compare/v1.29.1...v1.30.0
