@@ -144,6 +144,10 @@ inputs:
     description: Alias for 'codesign-options'
     required: false
     deprecationMessage: Use 'codesign-options' instead.
+  upx:
+    description: Compress binaries using UPX (ignored with a warning if UPX compression is not supported for the target)
+    required: false
+    default: 'false'
 
 outputs:
   archive:
@@ -211,5 +215,6 @@ runs:
         INPUT_CODESIGN: ${{ inputs.codesign }}
         INPUT_CODESIGN_PREFIX: ${{ inputs.codesign-prefix || inputs.codesign_prefix }}
         INPUT_CODESIGN_OPTIONS: ${{ inputs.codesign-options || inputs.codesign_options }}
+        INPUT_UPX: ${{ inputs.upx }}
         DEFAULT_GITHUB_TOKEN: ${{ (inputs.dry-run || inputs.dry_run) != 'true' && github.token || '' }}
         RUNNER_OS: ${{ runner.os }}

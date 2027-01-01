@@ -44,17 +44,22 @@ jobs:
       matrix:
         include:
           - os: ubuntu-24.04
+            upx: true
           - os: ubuntu-24.04-arm
+            upx: true
           - os: ubuntu-24.04
             target: aarch64-unknown-linux-gnu
             package: test-crate
+            upx: true
           - os: ubuntu-24.04
             target: aarch64-unknown-linux-gnu
             build-tool: cargo
             package: test-crate,test-crate
+            upx: true
           - os: ubuntu-24.04
             target: x86_64-unknown-linux-gnu.2.17
             build-tool: cargo-zigbuild
+            upx: true
           - os: macos-latest
             checksums: sha256,sha512,sha1,md5
           - os: macos-latest
@@ -76,8 +81,10 @@ jobs:
             target: universal-apple-darwin
             build-tool: cargo
           - os: windows-latest
+            upx: true
           - os: windows-latest
             target: x86_64-pc-windows-gnu
+            upx: true
           - os: windows-latest
             target: aarch64-pc-windows-msvc
           - os: windows-11-arm
@@ -114,6 +121,7 @@ jobs:
           codesign: '-'
           codesign-prefix: 'com.example.'
           codesign-options: 'runtime'
+          upx: ${{ matrix.upx || false }}
       - name: Check action outputs
         run: |
           printf 'outputs.archive should not be empty\n'
@@ -148,6 +156,15 @@ jobs:
           OUTPUT_SHA512: ${{ steps.upload-rust-binary-action.outputs.sha512 }}
           OUTPUT_SHA1: ${{ steps.upload-rust-binary-action.outputs.sha1 }}
           OUTPUT_MD5: ${{ steps.upload-rust-binary-action.outputs.md5 }}
+      - name: Check UPX
+        run: |
+          printf 'binary should be compressed with UPX\n'
+          mkdir -- upx-test
+          tar -C upx-test -xf "${OUTPUT_TAR}"
+          upx -t upx-test/test-crate*
+        env:
+          OUTPUT_TAR: ${{ steps.upload-rust-binary-action.outputs.tar }}
+        if: matrix.upx
       - name: Check b2 output
         if: ${{ contains(matrix.checksums || 'b2,sha256,sha512,sha1,md5', 'b2') }}
         run: |

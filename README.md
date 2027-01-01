@@ -63,6 +63,7 @@ Currently, this action is basically intended to be used in combination with an a
 | codesign | | Sign build products using `codesign` on macOS | String | |
 | codesign-prefix | | Prefix for the `codesign` identifier on macOS | String | |
 | codesign-options | | Specifies a set of option flags to be embedded in the code signature on macOS. See the `codesign` manpage for details. | String | |
+| upx | | Compress binaries using [UPX](https://upx.github.io). Ignored with a warning if UPX compression is not supported for the target (e.g., macOS). | Boolean | `false` |
 
 \[1] This is optional but it is recommended that this always be set to clarify which target you are building for if macOS is included in the matrix because GitHub Actions changed the default architecture of macos-latest since macos-14.<br>
 

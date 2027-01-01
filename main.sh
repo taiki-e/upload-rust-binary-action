@@ -153,6 +153,13 @@ if [[ -n "${build_package}" ]]; then
   done < <(normalize_comma_or_space_separated "${build_package}")
 fi
 
+upx="${INPUT_UPX:-}"
+case "${upx}" in
+  true) upx=1 ;;
+  false) upx='' ;;
+  *) bail "'upx' input option must be 'true' or 'false': '${upx}'" ;;
+esac
+
 bin_name="${INPUT_BIN:?}"
 bin_names=()
 if [[ -n "${bin_name}" ]]; then
@@ -430,6 +437,54 @@ do_codesign() {
   fi
 }
 
+version_ge() {
+  local version="$1" minimum="$2"
+  printf '%s\n%s\n' "${minimum}" "${version}" | sort --version-sort --check=quiet
+}
+install_upx() {
+  if type -P upx >/dev/null; then
+    return 0
+  fi
+  case "${host_os}" in
+    linux)
+      retry sudo apt-get -o Acquire::Retries=10 -qq update
+      retry sudo apt-get -o Acquire::Retries=10 install -y --no-install-recommends upx-ucl
+      ;;
+    macos) retry brew install upx ;;
+    windows) retry choco install upx -y ;;
+    *) bail "unsupported host OS for UPX installation '${host_os}'" ;;
+  esac
+}
+do_upx() {
+  local required_version=''
+  case "${target}" in
+    x86_64*-linux-gnux32) # x32 ABI is not supported by UPX.
+      warn "UPX compression is not supported for target '${target}'. The 'upx' input option is ignored."
+      return 0
+      ;;
+    x86_64*-linux-* | i?86*-linux-* | aarch64-*-linux-* | arm*-linux-* | thumb*-linux-* | powerpc*-linux-* | mips-*-linux-* | mipsel-*-linux-*) ;;
+    x86_64*-windows-* | i?86*-windows-*) ;;
+    riscv64*-linux-*) required_version=5.1 ;;
+    aarch64-*-windows-*) required_version=5.3 ;;
+    *)
+      warn "UPX compression is not supported for target '${target}'. The 'upx' input option is ignored."
+      return 0
+      ;;
+  esac
+  install_upx
+  if [[ -n "${required_version}" ]]; then
+    local installed_version
+    installed_version=$(upx --version | sed -En 1p | cut -d' ' -f2)
+    if ! version_ge "${installed_version}" "${required_version}"; then
+      warn "UPX ${required_version}+ is required for target '${target}', but ${installed_version} is installed. The 'upx' input option is ignored."
+      return 0
+    fi
+  fi
+  for bin_exe in "${bins[@]}"; do
+    x upx --best "${target_dir}/${bin_exe}"
+  done
+}
+
 case "${INPUT_TARGET:-}" in
   '')
     build
@@ -457,6 +512,10 @@ case "${INPUT_TARGET:-}" in
     target_dir="${target_dir}/${target}/${profile_directory}"
     ;;
 esac
+
+if [[ -n "${upx}" ]]; then
+  do_upx
+fi
 
 case "${host_os}" in
   macos)
