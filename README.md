@@ -109,6 +109,8 @@ jobs:
       contents: write # for taiki-e/create-gh-release-action
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: taiki-e/create-gh-release-action@v1
         with:
           # (optional) Path to changelog.
@@ -121,6 +123,8 @@ jobs:
       contents: write # for taiki-e/upload-rust-binary-action
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: taiki-e/upload-rust-binary-action@v1
         with:
           # (required) Binary names (non-extension portion of filename) to build and upload (whitespace or comma separated list).
@@ -172,6 +176,8 @@ jobs:
       contents: write # for taiki-e/create-gh-release-action
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: taiki-e/create-gh-release-action@v1
         with:
           # (optional) Path to changelog.
@@ -193,6 +199,8 @@ jobs:
       contents: write # for taiki-e/upload-rust-binary-action
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: taiki-e/upload-rust-binary-action@v1
         with:
           # (required) Binary names (non-extension portion of filename) to build and upload (whitespace or comma separated list).
@@ -239,6 +247,8 @@ jobs:
       contents: write # for taiki-e/create-gh-release-action
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: taiki-e/create-gh-release-action@v1
         with:
           # (optional) Path to changelog.
@@ -251,6 +261,8 @@ jobs:
       contents: write # for taiki-e/upload-rust-binary-action
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: taiki-e/upload-rust-binary-action@v1
         with:
           bin: ...
@@ -287,6 +299,8 @@ jobs:
       contents: write # for taiki-e/create-gh-release-action
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: taiki-e/create-gh-release-action@v1
         with:
           # (optional) Path to changelog.
@@ -309,6 +323,8 @@ jobs:
       contents: write # for taiki-e/upload-rust-binary-action
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: taiki-e/upload-rust-binary-action@v1
         with:
           # (required) Binary names (non-extension portion of filename) to build and upload (whitespace or comma separated list).
@@ -354,6 +370,8 @@ jobs:
       contents: write # for taiki-e/create-gh-release-action
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: taiki-e/create-gh-release-action@v1
         with:
           # (optional) Path to changelog.
@@ -380,6 +398,8 @@ jobs:
       contents: write # for taiki-e/upload-rust-binary-action
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: taiki-e/upload-rust-binary-action@v1
         with:
           # (required) Binary names (non-extension portion of filename) to build and upload (whitespace or comma separated list).
@@ -412,6 +432,8 @@ jobs:
       contents: write # for taiki-e/create-gh-release-action
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: taiki-e/create-gh-release-action@v1
         with:
           # (optional) Path to changelog.
@@ -435,6 +457,8 @@ jobs:
       contents: write # for taiki-e/upload-rust-binary-action
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Install cross-compilation tools
         uses: taiki-e/setup-cross-toolchain-action@v1
         with:
@@ -474,6 +498,8 @@ jobs:
       contents: write # for taiki-e/create-gh-release-action
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: taiki-e/create-gh-release-action@v1
         with:
           # (optional)
@@ -499,6 +525,8 @@ jobs:
       contents: write # for taiki-e/upload-rust-binary-action
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: taiki-e/upload-rust-binary-action@v1
         with:
           # (required)
@@ -531,6 +559,8 @@ jobs:
       contents: write # for taiki-e/create-gh-release-action
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: taiki-e/create-gh-release-action@v1
         with:
           # (optional) Path to changelog.
@@ -543,6 +573,8 @@ jobs:
       contents: write # for taiki-e/upload-rust-binary-action
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: taiki-e/upload-rust-binary-action@v1
         with:
           # (required) Binary names (non-extension portion of filename) to build and upload (whitespace or comma separated list).
@@ -618,6 +650,8 @@ upload-assets:
   runs-on: ubuntu-latest
   steps:
     - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
     - uses: taiki-e/upload-rust-binary-action@v1
       with:
         # (required) Binary names (non-extension portion of filename) to build and upload (whitespace or comma separated list).
