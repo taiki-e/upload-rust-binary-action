@@ -3,8 +3,8 @@ description: GitHub Action for building and uploading Rust binary to GitHub Rele
 
 inputs:
   bin:
-    description: >
-      Comma-separated list of binary names (non-extension portion of filename) to build and upload.
+    description: |
+      Binary names (non-extension portion of filename) to build and upload (whitespace or comma separated list).
       Note that glob pattern is not supported yet.
     required: true
   archive:
@@ -15,17 +15,29 @@ inputs:
     description: Target name, default is host triple
     required: false
   features:
-    description: Comma-separated list of cargo build features to enable
+    description: Cargo build features to enable (space or comma separated list)
     required: false
-  locked:
-    description: Whether to build with `--locked` flag
-    required: false
-    default: 'false'
   no-default-features:
     description: Whether to disable cargo build default features
     required: false
   no_default_features:
     description: Alias for 'no-default-features'
+    required: false
+    default: 'false'
+    deprecationMessage: Use 'no-default-features' instead.
+  all-features:
+    description: Whether to build with `--all-features` flag
+    required: false
+    default: 'false'
+  package:
+    description: Package names to build (whitespace or comma separated list)
+    required: false
+  workspace:
+    description: Whether to build with `--workspace` flag
+    required: false
+    default: 'false'
+  locked:
+    description: Whether to build with `--locked` flag
     required: false
     default: 'false'
   manifest-path:
@@ -34,22 +46,27 @@ inputs:
   manifest_path:
     description: Alias for 'manifest-path'
     required: false
+    deprecationMessage: Use 'manifest-path' instead.
   tar:
     description: On which platform to distribute the `.tar.gz` file (all, unix, windows, or none)
     required: false
     default: 'unix'
+  tar-xz:
+    description: On which platform to distribute the `.tar.xz` file (all, unix, windows, or none)
+    required: false
+    default: 'none'
   zip:
     description: On which platform to distribute the `.zip` file (all, unix, windows, or none)
     required: false
     default: 'windows'
   include:
-    description: >
-      Comma-separated list of additional files to be included to archive.
+    description: |
+      Additional files to be included to the archive (whitespace or comma separated list).
       Note that glob pattern is not supported yet.
     required: false
   asset:
-    description: >
-      Comma-separated list of additional files to be uploaded separately.
+    description: |
+      Additional files to be uploaded separately (whitespace or comma separated list).
       Note that glob pattern is not supported yet.
     required: false
   leading-dir:
@@ -59,6 +76,7 @@ inputs:
     description: Alias for 'leading-dir'
     required: false
     default: 'false'
+    deprecationMessage: Use 'leading-dir' instead.
   bin-leading-dir:
     description: Create extra leading directory(s) for binary file(s) specified by 'bin' option
     required: false
@@ -68,17 +86,23 @@ inputs:
   build_tool:
     description: Alias for 'build-tool'
     required: false
+    deprecationMessage: Use 'build-tool' instead.
   checksum:
-    description: Comma-separated list of algorithms to be used for checksum (b2, sha256, sha512, sha1, or md5)
+    description: |
+      Algorithms to be used for checksum (sha256, sha512, b2, sha1, or md5) (whitespace or comma separated list)
+
+      Note: b2 is not available by default on macOS, install `b2sum` to use it.
+      sha1 and md5 are insecure and strongly discouraged.
     required: false
   token:
-    description: >
-      GitHub token for creating GitHub Releases.
+    description: |
+      GitHub token for uploading assets to GitHub Releases.
 
       If not set this option, the GITHUB_TOKEN environment variable will be used.
+      If not set both this option and the GITHUB_TOKEN environment variable, github.token will be used.
     required: false
   ref:
-    description: >
+    description: |
       Fully-formed tag ref for this release.
 
       If not set this option, the GITHUB_REF environment variable (automatically set by GitHub Actions) will be used.
@@ -88,15 +112,21 @@ inputs:
     required: false
     default: 'release'
   dry-run:
-    description: >
+    description: |
       Build and compress binaries, but do not upload them.
 
       Note that some errors are downgraded to warnings in this mode.
     required: false
+  dry-run-intended:
+    description: |
+      Suppress informational warnings for `dru-run` keeping the rest
+    required: false
+    default: 'false'
   dry_run:
     description: Alias for 'dry-run'
     required: false
     default: 'false'
+    deprecationMessage: Use 'dry-run' instead.
   codesign:
     description: Sign build products using `codesign` on macOS
     required: false
@@ -106,14 +136,16 @@ inputs:
   codesign_prefix:
     description: Alias for 'codesign-prefix'
     required: false
+    deprecationMessage: Use 'codesign-prefix' instead.
   codesign-options:
     description: Specifies a set of option flags to be embedded in the code signature on macOS. See the codesign manpage for details.
     required: false
   codesign_options:
     description: Alias for 'codesign-options'
     required: false
+    deprecationMessage: Use 'codesign-options' instead.
   upx:
-    description: Compress binaries using UPX on some platforms
+    description: Compress binaries using UPX (ignored with a warning if UPX compression is not supported for the target)
     required: false
     default: 'false'
 
@@ -127,6 +159,9 @@ outputs:
   tar:
     description: '.tar.gz archive file name'
     value: ${{ steps.upload-rust-binary-action.outputs.tar }}
+  tar-xz:
+    description: '.tar.xz archive file name'
+    value: ${{ steps.upload-rust-binary-action.outputs.tar-xz }}
   b2:
     description: 'BLAKE2 checksum file name'
     value: ${{ steps.upload-rust-binary-action.outputs.b2 }}
@@ -145,7 +180,7 @@ outputs:
 
 # Note:
 # - inputs.* should be manually mapped to INPUT_* due to https://github.com/actions/runner/issues/665
-# - Use GITHUB_*/RUNNER_* instead of github.*/runner.* due to https://github.com/actions/runner/issues/2185
+# - For context containing path, use GITHUB_*/RUNNER_* instead of github.*/runner.* due to https://github.com/actions/runner/issues/2185
 runs:
   using: composite
   steps:
@@ -157,10 +192,14 @@ runs:
         INPUT_ARCHIVE: ${{ inputs.archive }}
         INPUT_TARGET: ${{ inputs.target }}
         INPUT_FEATURES: ${{ inputs.features }}
-        INPUT_LOCKED: ${{ inputs.locked }}
         INPUT_NO_DEFAULT_FEATURES: ${{ inputs.no-default-features || inputs.no_default_features }}
+        INPUT_ALL_FEATURES: ${{ inputs.all-features }}
+        INPUT_PACKAGE: ${{ inputs.package }}
+        INPUT_WORKSPACE: ${{ inputs.workspace }}
+        INPUT_LOCKED: ${{ inputs.locked }}
         INPUT_MANIFEST_PATH: ${{ inputs.manifest-path || inputs.manifest_path }}
         INPUT_TAR: ${{ inputs.tar }}
+        INPUT_TAR_XZ: ${{ inputs.tar-xz }}
         INPUT_ZIP: ${{ inputs.zip }}
         INPUT_INCLUDE: ${{ inputs.include }}
         INPUT_ASSET: ${{ inputs.asset }}
@@ -168,11 +207,14 @@ runs:
         INPUT_BIN_LEADING_DIR: ${{ inputs.bin-leading-dir }}
         INPUT_BUILD_TOOL: ${{ inputs.build-tool || inputs.build_tool }}
         INPUT_CHECKSUM: ${{ inputs.checksum }}
-        INPUT_TOKEN: ${{ inputs.token }}
+        INPUT_TOKEN: ${{ (inputs.dry-run || inputs.dry_run) != 'true' && inputs.token || '' }}
         INPUT_REF: ${{ inputs.ref }}
         INPUT_PROFILE: ${{ inputs.profile }}
         INPUT_DRY_RUN: ${{ inputs.dry-run || inputs.dry_run }}
+        INPUT_DRY_RUN_INTENDED: ${{ inputs.dry-run-intended }}
         INPUT_CODESIGN: ${{ inputs.codesign }}
         INPUT_CODESIGN_PREFIX: ${{ inputs.codesign-prefix || inputs.codesign_prefix }}
         INPUT_CODESIGN_OPTIONS: ${{ inputs.codesign-options || inputs.codesign_options }}
         INPUT_UPX: ${{ inputs.upx }}
+        DEFAULT_GITHUB_TOKEN: ${{ (inputs.dry-run || inputs.dry_run) != 'true' && github.token || '' }}
+        RUNNER_OS: ${{ runner.os }}

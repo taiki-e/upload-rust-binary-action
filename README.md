@@ -20,6 +20,7 @@ GitHub Action for building and uploading Rust binary to GitHub Releases.
   - [Other examples](#other-examples)
   - [Optimize Rust binary](#optimize-rust-binary)
 - [Supported events](#supported-events)
+- [Security](#security)
 - [Compatibility](#compatibility)
 - [Related Projects](#related-projects)
 - [License](#license)
@@ -33,49 +34,54 @@ Currently, this action is basically intended to be used in combination with an a
 
 ### Inputs
 
-| Name                | Required     | Description                                                                                  | Type    | Default        |
-| ------------------- |:------------:| -------------------------------------------------------------------------------------------- | ------- | -------------- |
-| bin                 | **true**     | Comma-separated list of binary names (non-extension portion of filename) to build and upload | String  |                |
-| token               | **true** \[1]| GitHub token for creating GitHub Releases (see [action.yml](action.yml) for more)            | String  |                |
-| archive             | false        | Archive name (non-extension portion of filename) to be uploaded                              | String  | `$bin-$target` |
-| target              | false \[2]   | Target triple, default is host triple                                                        | String  | (host triple)  |
-| features            | false        | Comma-separated list of cargo build features to enable                                       | String  |                |
-| no-default-features | false        | Whether to disable cargo build default features                                              | Boolean | `false`        |
-| locked              | false        | Whether to build with `--locked` flag                                                        | Boolean | `false`        |
-| tar                 | false        | On which platform to distribute the `.tar.gz` file (all, unix, windows, or none)             | String  | `unix`         |
-| zip                 | false        | On which platform to distribute the `.zip` file (all, unix, windows, or none)                | String  | `windows`      |
-| checksum            | false        | Comma-separated list of algorithms to be used for checksum (b2, sha256, sha512, sha1, or md5).<br>Note: b2 is not available by default on macOS, install `b2sum` to use it. | String  |                |
-| include             | false        | Comma-separated list of additional files to be included to the archive                       | String  |                |
-| asset               | false        | Comma-separated list of additional files to be uploaded separately                           | String  |                |
-| leading-dir         | false        | Whether to create the leading directory in the archive or not                                | Boolean | `false`        |
-| bin-leading-dir     | false        | Create extra leading directory(s) for binary file(s) specified by `bin` option               | String  |                |
-| build-tool          | false        | Tool to build binaries (cargo, cross, or cargo-zigbuild, see [cross-compilation example](#example-workflow-cross-compilation) for more) | String |                |
-| ref                 | false        | Fully-formed tag ref for this release (see [action.yml](action.yml) for more)                | String  |                |
-| manifest-path       | false        | Path to Cargo.toml                                                                           | String  | `Cargo.toml`   |
-| profile             | false        | The cargo profile to build. This defaults to the release profile.                            | String  | `release`      |
-| dry-run             | false        | Build and compress binaries, but do not upload them (see [action.yml](action.yml) for more)  | Boolean | `false`        |
-| codesign            | false        | Sign build products using `codesign` on macOS                                                | String  |                |
-| codesign-prefix     | false        | Prefix for the `codesign` identifier on macOS                                                | String  |                |
-| codesign-options    | false        | Specifies a set of option flags to be embedded in the code signature on macOS. See the `codesign` manpage for details. | String | |
-| upx                 | false        | Compress binaries using [UPX](https://upx.github.io) on some platforms                       | Boolean | `false`        |
+| Name | Required | Description | Type | Default |
+| ---- | :------: | ----------- | ---- | ------- |
+| bin | **✓** | Binary names (non-extension portion of filename) to build and upload (whitespace or comma separated list) | String | |
+| token | | GitHub token for uploading assets to GitHub Releases (see [action.yml](action.yml) for more) | String | `${{ github.token }}` |
+| archive | | Archive name (non-extension portion of filename) to be uploaded | String | `$bin-$target` |
+| target | \[1] | Target triple, default is host triple | String | (host triple) |
+| features | | Cargo build features to enable (space or comma separated list) | String | |
+| no-default-features | | Whether to disable cargo build default features | Boolean | `false` |
+| all-features | | Whether to build with `--all-features` flag | Boolean | `false` |
+| package | | Package names to build (whitespace or comma separated list) | String | |
+| workspace | | Whether to build with `--workspace` flag | Boolean | `false` |
+| locked | | Whether to build with `--locked` flag | Boolean | `false` |
+| tar | | On which platform to distribute the `.tar.gz` file (all, unix, windows, or none) | String | `unix` |
+| tar-xz | | On which platform to distribute the `.tar.xz` file (all, unix, windows, or none) | String | `none` |
+| zip | | On which platform to distribute the `.zip` file (all, unix, windows, or none) | String | `windows` |
+| checksum | | Algorithms to be used for checksum (sha256, sha512, b2, sha1, or md5) (whitespace or comma separated list).<br>Note: b2 is not available by default on macOS, install `b2sum` to use it. sha1 and md5 are insecure and strongly discouraged. | String | |
+| include | | Additional files to be included to the archive (whitespace or comma separated list) | String | |
+| asset | | Additional files to be uploaded separately (whitespace or comma separated list) | String | |
+| leading-dir | | Whether to create the leading directory in the archive or not | Boolean | `false` |
+| bin-leading-dir | | Create extra leading directory(s) for binary file(s) specified by `bin` option | String | |
+| build-tool | | Tool to build binaries (cargo, cross, or cargo-zigbuild, see [cross-compilation example](#example-workflow-cross-compilation) for more) | String | |
+| ref | | Fully-formed tag ref for this release (see [action.yml](action.yml) for more) | String | |
+| manifest-path | | Path to Cargo.toml | String | `Cargo.toml` |
+| profile | | The cargo profile to build. This defaults to the release profile. | String | `release` |
+| dry-run | | Build and compress binaries, but do not upload them (see [action.yml](action.yml) for more) | Boolean | `false` |
+| dry-run-intended | | Suppress informational `dry-run` warnings, keeping the rest | Boolean | `false` |
+| codesign | | Sign build products using `codesign` on macOS | String | |
+| codesign-prefix | | Prefix for the `codesign` identifier on macOS | String | |
+| codesign-options | | Specifies a set of option flags to be embedded in the code signature on macOS. See the `codesign` manpage for details. | String | |
+| upx | | Compress binaries using [UPX](https://upx.github.io). Ignored with a warning if UPX compression is not supported for the target (e.g., macOS). | Boolean | `false` |
 
-\[1] Required one of `token` input option or `GITHUB_TOKEN` environment variable. Not required when `dry-run` input option is set to `true`.<br>
-\[2] This is optional but it is recommended that this always be set to clarify which target you are building for if macOS is included in the matrix because GitHub Actions changed the default architecture of macos-latest since macos-14.<br>
+\[1] This is optional but it is recommended that this always be set to clarify which target you are building for if macOS is included in the matrix because GitHub Actions changed the default architecture of macos-latest since macos-14.<br>
 
-(Previously, option names were only in "snake_case", but now both "kebab-case" and "snake_case" are available.)
+(Previously, option names were only in "snake_case", but now both "kebab-case" and "snake_case" are available. "snake_case" option names are deprecated since 1.31.0.)
 
 ### Outputs
 
-| Name    | Description                  |
-| ------- | ---------------------------- |
-| archive | Archive base name.           |
-| zip     | `.zip` archive file name.    |
-| tar     | `.tar.gz` archive file name. |
-| b2      | BLAKE2 checksum file name.   |
-| sha256  | SHA256 checksum file name.   |
-| sha512  | SHA512 checksum file name.   |
-| sha1    | SHA1 checksum file name.     |
-| md5     | MD5 checksum file name.      |
+| Name | Description |
+| ---- | ----------- |
+| archive | Archive base name. |
+| zip | `.zip` archive file name. |
+| tar | `.tar.gz` archive file name. |
+| tar-xz | `.tar.xz` archive file name. |
+| sha256 | SHA256 checksum file name. |
+| sha512 | SHA512 checksum file name. |
+| b2 | BLAKE2 checksum file name. |
+| sha1 | SHA1 checksum file name. |
+| md5 | MD5 checksum file name. |
 
 ### Example workflow: Basic usage
 
@@ -90,7 +96,7 @@ GitHub Release.
 name: Release
 
 permissions:
-  contents: write
+  contents: read
 
 on:
   push:
@@ -100,27 +106,31 @@ on:
 jobs:
   create-release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # for taiki-e/create-gh-release-action
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: taiki-e/create-gh-release-action@v1
         with:
           # (optional) Path to changelog.
           changelog: CHANGELOG.md
-          # (required) GitHub token for creating GitHub Releases.
-          token: ${{ secrets.GITHUB_TOKEN }}
 
   upload-assets:
     needs: create-release
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # for taiki-e/upload-rust-binary-action
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: taiki-e/upload-rust-binary-action@v1
         with:
-          # (required) Comma-separated list of binary names (non-extension portion of filename) to build and upload.
+          # (required) Binary names (non-extension portion of filename) to build and upload (whitespace or comma separated list).
           # Note that glob pattern is not supported yet.
           bin: ...
-          # (required) GitHub token for uploading assets to GitHub Releases.
-          token: ${{ secrets.GITHUB_TOKEN }}
 ```
 
 You can specify multiple binaries when the root manifest is a virtual manifest or specified binaries are in the same crate.
@@ -128,7 +138,7 @@ You can specify multiple binaries when the root manifest is a virtual manifest o
 ```yaml
 - uses: taiki-e/upload-rust-binary-action@v1
   with:
-    # (required) Comma-separated list of binary names (non-extension portion of filename) to build and upload.
+    # (required) Binary names (non-extension portion of filename) to build and upload (whitespace or comma separated list).
     # Note that glob pattern is not supported yet.
     bin: app1,app2
     # (optional) Archive name (non-extension portion of filename) to be uploaded.
@@ -140,8 +150,6 @@ You can specify multiple binaries when the root manifest is a virtual manifest o
     #     - $tag    - Tag of this release.
     # When multiple binary names are specified, default archive name or $bin variable cannot be used.
     archive: app-$target
-    # (required) GitHub token for uploading assets to GitHub Releases.
-    token: ${{ secrets.GITHUB_TOKEN }}
 ```
 
 ### Example workflow: Basic usage (multiple platforms)
@@ -155,7 +163,7 @@ See also [cross-compilation example](#example-workflow-cross-compilation).
 name: Release
 
 permissions:
-  contents: write
+  contents: read
 
 on:
   push:
@@ -165,14 +173,16 @@ on:
 jobs:
   create-release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # for taiki-e/create-gh-release-action
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: taiki-e/create-gh-release-action@v1
         with:
           # (optional) Path to changelog.
           changelog: CHANGELOG.md
-          # (required) GitHub token for creating GitHub Releases.
-          token: ${{ secrets.GITHUB_TOKEN }}
 
   upload-assets:
     needs: create-release
@@ -186,11 +196,15 @@ jobs:
           - target: x86_64-pc-windows-msvc
             os: windows-latest
     runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write # for taiki-e/upload-rust-binary-action
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: taiki-e/upload-rust-binary-action@v1
         with:
-          # (required) Comma-separated list of binary names (non-extension portion of filename) to build and upload.
+          # (required) Binary names (non-extension portion of filename) to build and upload (whitespace or comma separated list).
           # Note that glob pattern is not supported yet.
           bin: ...
           # (optional) Target triple, default is host triple.
@@ -207,8 +221,6 @@ jobs:
           # [default value: windows]
           # [possible values: all, unix, windows, none]
           zip: windows
-          # (required) GitHub token for uploading assets to GitHub Releases.
-          token: ${{ secrets.GITHUB_TOKEN }}
 ```
 
 ### Example workflow: Customize archive name
@@ -222,7 +234,7 @@ You can customize archive name by `archive` option.
 name: Release
 
 permissions:
-  contents: write
+  contents: read
 
 on:
   push:
@@ -232,20 +244,26 @@ on:
 jobs:
   create-release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # for taiki-e/create-gh-release-action
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: taiki-e/create-gh-release-action@v1
         with:
           # (optional) Path to changelog.
           changelog: CHANGELOG.md
-          # (required) GitHub token for creating GitHub Releases.
-          token: ${{ secrets.GITHUB_TOKEN }}
 
   upload-assets:
     needs: create-release
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # for taiki-e/upload-rust-binary-action
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: taiki-e/upload-rust-binary-action@v1
         with:
           bin: ...
@@ -258,8 +276,6 @@ jobs:
           #     - $tag    - Tag of this release.
           # When multiple binary names are specified, default archive name or $bin variable cannot be used.
           archive: $bin-$tag-$target
-          # (required) GitHub token for uploading assets to GitHub Releases.
-          token: ${{ secrets.GITHUB_TOKEN }}
 ```
 
 ### Example workflow: Build with different features on different platforms
@@ -270,7 +286,7 @@ This action enables the `systemd` and `io_uring` features for Linux, and leave m
 name: Release
 
 permissions:
-  contents: write
+  contents: read
 
 on:
   push:
@@ -280,14 +296,16 @@ on:
 jobs:
   create-release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # for taiki-e/create-gh-release-action
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: taiki-e/create-gh-release-action@v1
         with:
           # (optional) Path to changelog.
           changelog: CHANGELOG.md
-          # (required) GitHub token for creating GitHub Releases.
-          token: ${{ secrets.GITHUB_TOKEN }}
 
   upload-assets:
     needs: create-release
@@ -302,11 +320,15 @@ jobs:
           - target: x86_64-pc-windows-msvc
             os: windows-latest
     runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write # for taiki-e/upload-rust-binary-action
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: taiki-e/upload-rust-binary-action@v1
         with:
-          # (required) Comma-separated list of binary names (non-extension portion of filename) to build and upload.
+          # (required) Binary names (non-extension portion of filename) to build and upload (whitespace or comma separated list).
           # Note that glob pattern is not supported yet.
           bin: ...
           # (optional) Target triple, default is host triple.
@@ -321,8 +343,6 @@ jobs:
           zip: windows
           # (optional) Build with the given set of features if any.
           features: ${{ matrix.features || '' }}
-          # (required) GitHub token for uploading assets to GitHub Releases.
-          token: ${{ secrets.GITHUB_TOKEN }}
 ```
 
 ### Example workflow: Cross-compilation
@@ -337,7 +357,7 @@ If cross is not installed, this action calls `cargo install cross --locked` to i
 name: Release
 
 permissions:
-  contents: write
+  contents: read
 
 on:
   push:
@@ -347,14 +367,16 @@ on:
 jobs:
   create-release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # for taiki-e/create-gh-release-action
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: taiki-e/create-gh-release-action@v1
         with:
           # (optional) Path to changelog.
           changelog: CHANGELOG.md
-          # (required) GitHub token for creating GitHub Releases.
-          token: ${{ secrets.GITHUB_TOKEN }}
 
   upload-assets:
     needs: create-release
@@ -373,17 +395,19 @@ jobs:
           - target: universal-apple-darwin
             os: macos-latest
     runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write # for taiki-e/upload-rust-binary-action
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: taiki-e/upload-rust-binary-action@v1
         with:
-          # (required) Comma-separated list of binary names (non-extension portion of filename) to build and upload.
+          # (required) Binary names (non-extension portion of filename) to build and upload (whitespace or comma separated list).
           # Note that glob pattern is not supported yet.
           bin: ...
           # (optional) Target triple, default is host triple.
           target: ${{ matrix.target }}
-          # (required) GitHub token for uploading assets to GitHub Releases.
-          token: ${{ secrets.GITHUB_TOKEN }}
 ```
 
 #### setup-cross-toolchain-action
@@ -395,7 +419,7 @@ The following is an example using [setup-cross-toolchain-action]. In this exampl
 name: Release
 
 permissions:
-  contents: write
+  contents: read
 
 on:
   push:
@@ -405,14 +429,16 @@ on:
 jobs:
   create-release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # for taiki-e/create-gh-release-action
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: taiki-e/create-gh-release-action@v1
         with:
           # (optional) Path to changelog.
           changelog: CHANGELOG.md
-          # (required) GitHub token for creating GitHub Releases.
-          token: ${{ secrets.GITHUB_TOKEN }}
 
   upload-assets:
     needs: create-release
@@ -428,22 +454,25 @@ jobs:
           - target: x86_64-apple-darwin
             os: macos-latest
     runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write # for taiki-e/upload-rust-binary-action
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Install cross-compilation tools
         uses: taiki-e/setup-cross-toolchain-action@v1
         with:
           target: ${{ matrix.target }}
-        if: startsWith(matrix.os, 'ubuntu')
+          runner: none # Skip installation of cross-testing related tools because we only do cross-compilation.
+        if: runner.os == 'Linux'
       - uses: taiki-e/upload-rust-binary-action@v1
         with:
-          # (required) Comma-separated list of binary names (non-extension portion of filename) to build and upload.
+          # (required) Binary names (non-extension portion of filename) to build and upload (whitespace or comma separated list).
           # Note that glob pattern is not supported yet.
           bin: ...
           # (optional) Target triple, default is host triple.
           target: ${{ matrix.target }}
-          # (required) GitHub token for uploading assets to GitHub Releases.
-          token: ${{ secrets.GITHUB_TOKEN }}
 ```
 
 #### cargo-zigbuild
@@ -455,6 +484,9 @@ If cargo-zigbuild is not installed, this action calls `pip3 install cargo-zigbui
 ```yaml
 name: Release
 
+permissions:
+  contents: read
+
 on:
   push:
     tags:
@@ -463,14 +495,16 @@ on:
 jobs:
   create-release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # for taiki-e/create-gh-release-action
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: taiki-e/create-gh-release-action@v1
         with:
           # (optional)
           changelog: CHANGELOG.md
-          # (required)
-          token: ${{ secrets.GITHUB_TOKEN }}
 
   upload-assets:
     needs: create-release
@@ -488,8 +522,12 @@ jobs:
             os: macos-latest
             build-tool: cargo
     runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write # for taiki-e/upload-rust-binary-action
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: taiki-e/upload-rust-binary-action@v1
         with:
           # (required)
@@ -498,8 +536,6 @@ jobs:
           target: ${{ matrix.target }}
           # (optional) Tool to build binaries (cargo, cross, or cargo-zigbuild)
           build-tool: ${{ matrix.build-tool }}
-          # (required) GitHub token for uploading assets to GitHub Releases.
-          token: ${{ secrets.GITHUB_TOKEN }}
 ```
 
 ### Example workflow: Include additional files
@@ -510,7 +546,7 @@ If you want include additional file *to the archive*, you can use the `include` 
 name: Release
 
 permissions:
-  contents: write
+  contents: read
 
 on:
   push:
@@ -520,30 +556,34 @@ on:
 jobs:
   create-release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # for taiki-e/create-gh-release-action
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: taiki-e/create-gh-release-action@v1
         with:
           # (optional) Path to changelog.
           changelog: CHANGELOG.md
-          # (required) GitHub token for creating GitHub Releases.
-          token: ${{ secrets.GITHUB_TOKEN }}
 
   upload-assets:
     needs: create-release
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # for taiki-e/upload-rust-binary-action
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: taiki-e/upload-rust-binary-action@v1
         with:
-          # (required) Comma-separated list of binary names (non-extension portion of filename) to build and upload.
+          # (required) Binary names (non-extension portion of filename) to build and upload (whitespace or comma separated list).
           # Note that glob pattern is not supported yet.
           bin: ...
-          # (optional) Comma-separated list of additional files to be included to archive.
+          # (optional) Additional files to be included to the archive (whitespace or comma separated list).
           # Note that glob pattern is not supported yet.
           include: LICENSE,README.md
-          # (required) GitHub token for uploading assets to GitHub Releases.
-          token: ${{ secrets.GITHUB_TOKEN }}
 ```
 
 By default, the expanded archive does not include the leading directory. In the above example, the directory structure of the archive would be as follows:
@@ -559,16 +599,14 @@ You can use the `leading-dir` option to create the leading directory.
 ```yaml
 - uses: taiki-e/upload-rust-binary-action@v1
   with:
-    # (required) Comma-separated list of binary names (non-extension portion of filename) to build and upload.
+    # (required) Binary names (non-extension portion of filename) to build and upload (whitespace or comma separated list).
     # Note that glob pattern is not supported yet.
     bin: ...
-    # (optional) Comma-separated list of additional files to be included to archive.
+    # (optional) Additional files to be included to the archive (whitespace or comma separated list).
     # Note that glob pattern is not supported yet.
     include: LICENSE,README.md
     # (optional) Whether to create the leading directory in the archive or not. default to false.
     leading-dir: true
-    # (required) GitHub token for uploading assets to GitHub Releases.
-    token: ${{ secrets.GITHUB_TOKEN }}
 ```
 
 In the above example, the directory structure of the archive would be as follows:
@@ -585,18 +623,16 @@ You can use the `bin-leading-dir` option to create extra leading directory(s) fo
 ```yaml
 - uses: taiki-e/upload-rust-binary-action@v1
   with:
-    # (required) Comma-separated list of binary names (non-extension portion of filename) to build and upload.
+    # (required) Binary names (non-extension portion of filename) to build and upload (whitespace or comma separated list).
     # Note that glob pattern is not supported yet.
     bin: ...
-    # (optional) Comma-separated list of additional files to be included to archive.
+    # (optional) Additional files to be included to the archive (whitespace or comma separated list).
     # Note that glob pattern is not supported yet.
     include: LICENSE,README.md
     # (optional) Whether to create the leading directory in the archive or not. default to false.
     leading-dir: true
     # (optional) Create extra leading directory(s) for binary file(s) specified by `bin` option. default to empty.
     bin-leading-dir: opt/leading
-    # (required) GitHub token for uploading assets to GitHub Releases.
-    token: ${{ secrets.GITHUB_TOKEN }}
 ```
 
 In the above example, the directory structure of the archive would be as follows:
@@ -614,17 +650,17 @@ If you want upload additional file *separately*, you can use the `asset` option.
 upload-assets:
   runs-on: ubuntu-latest
   steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
     - uses: taiki-e/upload-rust-binary-action@v1
       with:
-        # (required) Comma-separated list of binary names (non-extension portion of filename) to build and upload.
+        # (required) Binary names (non-extension portion of filename) to build and upload (whitespace or comma separated list).
         # Note that glob pattern is not supported yet.
         bin: ...
-        # (optional) Comma-separated list of additional files to be uploaded separately.
+        # (optional) Additional files to be uploaded separately (whitespace or comma separated list).
         # Note that glob pattern is not supported yet.
         asset: LICENSE,README.md
-        # (required) GitHub token for uploading assets to GitHub Releases.
-        token: ${{ secrets.GITHUB_TOKEN }}
 ```
 
 In the above example, the following 3 files will be uploaded:
@@ -726,9 +762,14 @@ with:
   ref: refs/tags/my_tag
 ```
 
+## Security
+
+The `@v<major>` tags are updated with each release. If you want to enhance workflow stability and security against supply chain attacks, consider using the `@v<major>.<minor>.<patch>` tag or their hash to pin the version and regularly updating with dependency cooldown. Since all releases are immutable, pinning the version in either way should have the same effect.
+
 ## Compatibility
 
 This action has been tested for GitHub-hosted runners (Ubuntu, macOS, Windows).
+
 To use this action in self-hosted runners or in containers, at least the following tools are required:
 
 - rustup, cargo, rustc
@@ -737,6 +778,8 @@ To use this action in self-hosted runners or in containers, at least the followi
 - [gh (GitHub CLI)](https://github.com/cli/cli#installation)
 - zip (only Unix-like)
 - 7z (only Windows)
+
+Note that what this action installs for its setup (such as above tools) is considered an implementation detail if they are installed by this action's side, and there is no guarantee that they will be available in subsequent steps, because this action is not an action for installing those tools.
 
 ## Related Projects
 

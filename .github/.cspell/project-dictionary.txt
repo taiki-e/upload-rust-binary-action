@@ -1,5 +1,2 @@
-coreutils
-lipo
-mktemp
-zigbuild
 codesign
+lipo
